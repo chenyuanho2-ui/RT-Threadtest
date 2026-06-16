@@ -105,12 +105,12 @@ void rt_hw_console_output(const char *str)
     rt_size_t i = 0, size = 0;
     char a = '\r';
 
-    __HAL_UNLOCK(&UartHandle);
-
     size = rt_strlen(str);
 
     for (i = 0; i < size; i++)
     {
+        UartHandle.gState = HAL_UART_STATE_READY;
+        UartHandle.RxState = HAL_UART_STATE_READY;
         if (*(str + i) == '\n')
         {
             HAL_UART_Transmit(&UartHandle, (uint8_t *)&a, 1, 1);
@@ -123,12 +123,16 @@ void rt_hw_console_output(const char *str)
 #ifdef RT_USING_FINSH
 char rt_hw_console_getchar(void)
 {
-    int ch = -1;
+    uint8_t ch = 0;
 
-    if (HAL_UART_Receive(&UartHandle, (uint8_t *)&ch, 1, 0) != HAL_OK)
+    /* Reset UART state to prevent HAL_BUSY from blocking reception */
+    UartHandle.gState = HAL_UART_STATE_READY;
+    UartHandle.RxState = HAL_UART_STATE_READY;
+
+    if (HAL_UART_Receive(&UartHandle, &ch, 1, 0) != HAL_OK)
     {
-        ch = -1;
         rt_thread_mdelay(10);
+        return -1;
     }
     return ch;
 }
