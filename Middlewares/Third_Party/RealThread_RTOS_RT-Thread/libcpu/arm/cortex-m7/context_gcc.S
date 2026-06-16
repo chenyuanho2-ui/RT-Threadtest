@@ -221,7 +221,7 @@ rt_hw_interrupt_thread_switch:
     BX  lr
     NOP
 
-.global HardFault_Handler
+.weak HardFault_Handler
 .type HardFault_Handler, %function
 HardFault_Handler:
     /* get current context */

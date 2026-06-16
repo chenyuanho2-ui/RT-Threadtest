@@ -25,7 +25,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include <rtthread.h>
+#include <stdlib.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -46,7 +47,8 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+static rt_thread_t led_thread = RT_NULL;          /* LED 线程句柄 */
+static rt_uint32_t led_blink_interval = 500;      /* LED 闪烁间隔 (ms)，默认 500ms */
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -58,7 +60,50 @@ static void MPU_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/**
+  * @brief  LED 闪烁线程入口函数
+  * @param  parameter: 线程参数（未使用）
+  */
+static void led_thread_entry(void *parameter)
+{
+    while (1)
+    {
+        HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
+        rt_thread_mdelay(led_blink_interval);
+    }
+}
 
+/**
+  * @brief  FinSH 命令：设置 LED 闪烁间隔
+  * @param  argc: 参数个数
+  * @param  argv: 参数列表
+  * @usage  led_interval <ms>
+  *         例：led_interval 200    -> 200ms 闪烁
+  *             led_interval 1000   -> 1s 闪烁
+  */
+static void led_interval(int argc, char **argv)
+{
+    if (argc >= 2)
+    {
+        int interval = atoi(argv[1]);
+        if (interval > 0)
+        {
+            led_blink_interval = interval;
+            rt_kprintf("LED blink interval set to %d ms\n", led_blink_interval);
+        }
+        else
+        {
+            rt_kprintf("Error: interval must be > 0\n");
+        }
+    }
+    else
+    {
+        rt_kprintf("Current LED blink interval: %d ms\n", led_blink_interval);
+        rt_kprintf("Usage: led_interval <ms>\n");
+        rt_kprintf("Example: led_interval 200\n");
+    }
+}
+MSH_CMD_EXPORT(led_interval, set LED blink interval (ms));
 /* USER CODE END 0 */
 
 /**
@@ -105,7 +150,18 @@ int main(void)
   MX_CRC_Init();
   MX_RTC_Init();
   /* USER CODE BEGIN 2 */
-
+  /* 创建 LED 闪烁线程 */
+  led_thread = rt_thread_create("led",
+                                 led_thread_entry,
+                                 RT_NULL,
+                                 512,
+                                 5,
+                                 20);
+  if (led_thread != RT_NULL)
+  {
+      rt_thread_startup(led_thread);
+      rt_kprintf("LED blink thread created, interval: %d ms\n", led_blink_interval);
+  }
   /* USER CODE END 2 */
 
   /* Infinite loop */
