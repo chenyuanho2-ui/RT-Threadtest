@@ -87,9 +87,7 @@ void rt_components_board_init(void)
 #if RT_DEBUG_INIT
     int result;
     const struct rt_init_desc *desc;
-    extern const struct rt_init_desc __rti_fn_start[];
-    extern const struct rt_init_desc __rti_fn_board_end[];
-    for (desc = __rti_fn_start; desc < __rti_fn_board_end; desc ++)
+    for (desc = &__rt_init_desc_rti_board_start; desc < &__rt_init_desc_rti_board_end; desc ++)
     {
         rt_kprintf("initialize %s", desc->fn_name);
         result = desc->fn();
@@ -97,10 +95,8 @@ void rt_components_board_init(void)
     }
 #else
     volatile const init_fn_t *fn_ptr;
-    extern const init_fn_t __rti_fn_start[];
-    extern const init_fn_t __rti_fn_board_end[];
 
-    for (fn_ptr = __rti_fn_start; fn_ptr < __rti_fn_board_end; fn_ptr++)
+    for (fn_ptr = &__rt_init_rti_board_start; fn_ptr < &__rt_init_rti_board_end; fn_ptr++)
     {
         (*fn_ptr)();
     }
@@ -115,11 +111,9 @@ void rt_components_init(void)
 #if RT_DEBUG_INIT
     int result;
     const struct rt_init_desc *desc;
-    extern const struct rt_init_desc __rti_fn_board_end[];
-    extern const struct rt_init_desc __rti_fn_end[];
 
     rt_kprintf("do components initialization.\n");
-    for (desc = __rti_fn_board_end; desc < __rti_fn_end; desc ++)
+    for (desc = &__rt_init_desc_rti_board_end; desc < &__rt_init_desc_rti_end; desc ++)
     {
         rt_kprintf("initialize %s", desc->fn_name);
         result = desc->fn();
@@ -127,10 +121,8 @@ void rt_components_init(void)
     }
 #else
     volatile const init_fn_t *fn_ptr;
-    extern const init_fn_t __rti_fn_board_end[];
-    extern const init_fn_t __rti_fn_end[];
 
-    for (fn_ptr = __rti_fn_board_end; fn_ptr < __rti_fn_end; fn_ptr++)
+    for (fn_ptr = &__rt_init_rti_board_end; fn_ptr < &__rt_init_rti_end; fn_ptr ++)
     {
         (*fn_ptr)();
     }

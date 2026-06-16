@@ -25,12 +25,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include <rtthread.h>
-#include <rthw.h>
-#include <stdlib.h>
-#ifdef RT_USING_FINSH
-#include <finsh.h>
-#endif
+
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -51,64 +46,18 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-static volatile rt_uint32_t led_blink_delay = 500; /* LED闪烁间隔(ms) */
-static rt_bool_t app_initialized = RT_FALSE;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MPU_Config(void);
 /* USER CODE BEGIN PFP */
-extern int rtthread_startup(void);
+
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-
-/* LED闪烁线程 */
-static void led_thread_entry(void *parameter)
-{
-    while (1)
-    {
-        HAL_GPIO_TogglePin(LED_GPIO_Port, LED_Pin);
-        rt_thread_mdelay(led_blink_delay);
-    }
-}
-
-#ifdef RT_USING_FINSH
-/* FinSH命令: 设置LED闪烁速度 */
-static void led_speed(rt_uint8_t argc, char **argv)
-{
-    if (argc < 2)
-    {
-        rt_kprintf("Usage: led_speed <delay_ms>\n");
-        rt_kprintf("Current LED blink delay: %d ms\n", led_blink_delay);
-        return;
-    }
-    rt_uint32_t speed = (rt_uint32_t)atoi(argv[1]);
-    if (speed < 50)
-    {
-        speed = 50;
-    }
-    led_blink_delay = speed;
-    rt_kprintf("LED blink delay set to %d ms\n", led_blink_delay);
-}
-MSH_CMD_EXPORT(led_speed, Set LED blink speed in ms);
-#endif
-
-/* 应用线程初始化(调度器启动后由rt_components_init调用) */
-static int app_thread_init(void)
-{
-    rt_thread_t led_tid = rt_thread_create("led", led_thread_entry, RT_NULL,
-                                           1024, 20, 10);
-    if (led_tid != RT_NULL)
-    {
-        rt_thread_startup(led_tid);
-        rt_kprintf("LED thread started, blink delay: %d ms\n", led_blink_delay);
-    }
-    return 0;
-}
-INIT_APP_EXPORT(app_thread_init);
 
 /* USER CODE END 0 */
 
@@ -156,17 +105,11 @@ int main(void)
   MX_CRC_Init();
   MX_RTC_Init();
   /* USER CODE BEGIN 2 */
-  if (app_initialized)
-  {
-    /* 第二次被调用, 由RT-Thread主线程调用, 直接返回 */
-    return 0;
-  }
-  app_initialized = RT_TRUE;
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  rtthread_startup();
   while (1)
   {
     /* USER CODE END WHILE */
