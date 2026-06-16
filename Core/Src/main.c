@@ -96,6 +96,20 @@ static void led_speed(rt_uint8_t argc, char **argv)
 MSH_CMD_EXPORT(led_speed, Set LED blink speed in ms);
 #endif
 
+/* 应用线程初始化(调度器启动后由rt_components_init调用) */
+static int app_thread_init(void)
+{
+    rt_thread_t led_tid = rt_thread_create("led", led_thread_entry, RT_NULL,
+                                           1024, 20, 10);
+    if (led_tid != RT_NULL)
+    {
+        rt_thread_startup(led_tid);
+        rt_kprintf("LED thread started, blink delay: %d ms\n", led_blink_delay);
+    }
+    return 0;
+}
+INIT_APP_EXPORT(app_thread_init);
+
 /* USER CODE END 0 */
 
 /**
@@ -148,14 +162,6 @@ int main(void)
     return 0;
   }
   app_initialized = RT_TRUE;
-
-  /* 创建LED闪烁线程 */
-  rt_thread_t led_tid = rt_thread_create("led", led_thread_entry, RT_NULL,
-                                          512, 20, 10);
-  if (led_tid != RT_NULL)
-  {
-    rt_thread_startup(led_tid);
-  }
   /* USER CODE END 2 */
 
   /* Infinite loop */

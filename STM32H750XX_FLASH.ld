@@ -107,6 +107,33 @@ SECTIONS
     . = ALIGN(4);
   } >FLASH
 
+  /* RT-Thread init function sections (must be sorted) */
+  .rti_fn (READONLY) :
+  {
+    . = ALIGN(4);
+    __rti_fn_start = .;
+    KEEP(*(SORT(.rti_fn.0*)))
+    KEEP(*(SORT(.rti_fn.1*)))
+    __rti_fn_board_end = .;
+    KEEP(*(SORT(.rti_fn.2*)))
+    KEEP(*(SORT(.rti_fn.3*)))
+    KEEP(*(SORT(.rti_fn.4*)))
+    KEEP(*(SORT(.rti_fn.5*)))
+    KEEP(*(SORT(.rti_fn.6*)))
+    __rti_fn_end = .;
+    . = ALIGN(4);
+  } >FLASH
+
+  /* FinSH symbol table */
+  .rofsymtab (READONLY) :
+  {
+    . = ALIGN(4);
+    __fsymtab_start = .;
+    KEEP(*(FSymTab))
+    __fsymtab_end = .;
+    . = ALIGN(4);
+  } >FLASH
+
   .ARM.extab (READONLY) : /* The "READONLY" keyword is only supported in GCC11 and later, remove it if using GCC10 or earlier. */
   {
     . = ALIGN(4);
