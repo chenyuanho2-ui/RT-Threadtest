@@ -91,8 +91,27 @@ static int uart_init(void)
     UartHandle.Init.Mode = UART_MODE_TX_RX;
     UartHandle.Init.HwFlowCtl = UART_HWCONTROL_NONE;
     UartHandle.Init.OverSampling = UART_OVERSAMPLING_16;
+    UartHandle.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+#if defined(UART_PRESCALER_DIV1)
+    UartHandle.Init.ClockPrescaler = UART_PRESCALER_DIV1;
+#else
+    UartHandle.Init.ClockPrescaler = 0;
+#endif
+    UartHandle.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
 
     if (HAL_UART_Init(&UartHandle) != HAL_OK)
+    {
+        while (1);
+    }
+    if (HAL_UARTEx_SetTxFifoThreshold(&UartHandle, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
+    {
+        while (1);
+    }
+    if (HAL_UARTEx_SetRxFifoThreshold(&UartHandle, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
+    {
+        while (1);
+    }
+    if (HAL_UARTEx_DisableFifoMode(&UartHandle) != HAL_OK)
     {
         while (1);
     }
@@ -125,9 +144,12 @@ char rt_hw_console_getchar(void)
 {
     int ch = -1;
 
-    if (HAL_UART_Receive(&UartHandle, (uint8_t *)&ch, 1, 0) != HAL_OK)
+    if (USART1->ISR & USART_ISR_RXNE_RXFNE)
     {
-        ch = -1;
+        ch = (int)(USART1->RDR & 0xFF);
+    }
+    else
+    {
         rt_thread_mdelay(10);
     }
     return ch;

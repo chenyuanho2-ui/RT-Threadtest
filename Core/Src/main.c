@@ -48,7 +48,7 @@
 
 /* USER CODE BEGIN PV */
 static rt_thread_t led_thread = RT_NULL;          /* LED 线程句柄 */
-static rt_uint32_t led_blink_interval = 500;      /* LED 闪烁间隔 (ms)，默认 500ms */
+static rt_uint32_t led_blink_interval = 100;      /* LED 闪烁间隔 (ms)，默认 100ms */
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
