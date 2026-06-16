@@ -86,6 +86,9 @@ set(RT-Thread_Src
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/RealThread_RTOS_RT-Thread/src/slab.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/RealThread_RTOS_RT-Thread/src/thread.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/RealThread_RTOS_RT-Thread/src/timer.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/RealThread_RTOS_RT-Thread/libcpu/arm/cortex-m7/context_gcc.S
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/RealThread_RTOS_RT-Thread/libcpu/arm/cortex-m7/cpuport.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/RealThread_RTOS_RT-Thread/libcpu/arm/cortex-m7/cpu_cache.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/RealThread_RTOS_RT-Thread/components/finsh/src/cmd.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/RealThread_RTOS_RT-Thread/components/finsh/src/msh.c
     ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/Third_Party/RealThread_RTOS_RT-Thread/components/finsh/src/msh_file.c
